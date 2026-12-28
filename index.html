@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#10131e">
+    <title>Bean Brawl — local versus puzzle battle</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Bean Brawl home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span>BEAN<span class="brand-accent">BRAWL</span></span>
+        </a>
+        <div class="top-note"><span class="live-dot"></span> LOCAL VERSUS <span class="note-divider">/</span> ONE PHONE, TWO SIDES</div>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">♪<span class="sound-state">OFF</span></button>
+      </header>
+
+      <section class="intro" id="intro">
+        <div class="intro-copy">
+          <span class="kicker">A friendly little face-off</span>
+          <h1>Drop beans.<br><span>Make trouble.</span></h1>
+          <p>Match four or more of the same color to clear them. Chain clears to send a rock across the table. Last bean standing wins.</p>
+          <button class="start-button" id="start-button" type="button"><span>START THE BRAWL</span><b aria-hidden="true">↗</b></button>
+          <div class="control-tip"><span class="keycap">A</span><span class="keycap">D</span> move <span class="keycap">W</span> turn <span class="keycap">S</span> drop <span class="tip-sep">·</span> tap the controls on your side</div>
+        </div>
+        <div class="bean-art" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <span class="spark spark-a">✳</span><span class="spark spark-b">✦</span>
+          <div class="art-bean bean-yellow"><i></i><i></i><b></b></div>
+          <div class="art-bean bean-pink"><i></i><i></i><b></b></div>
+          <div class="art-bean bean-blue"><i></i><i></i><b></b></div>
+          <span class="art-caption">MATCH<br>4 TO CLEAR</span>
+        </div>
+      </section>
+
+      <section class="match" id="match" aria-label="Two player match" hidden>
+        <div class="match-heading">
+          <div><span class="kicker">Same phone. Opposite sides.</span><h2>Bean <em>battle</em></h2></div>
+          <div class="match-actions"><span class="round-label"><i></i> ROUND 01</span><button class="text-button" id="pause-button" type="button">Ⅱ <span>PAUSE</span></button><button class="text-button" id="restart-button" type="button">↻ <span>RESET</span></button></div>
+        </div>
+        <div class="arena-wrap">
+          <article class="player-panel player-two" id="panel-two" aria-label="Player two">
+            <div class="player-head">
+              <div class="player-name"><span class="player-index">02</span><span><b>PLAYER TWO</b><small>ARROWS · ENTER DROP</small></span></div>
+              <div class="player-stats"><span><small>SCORE</small><b id="score-two">00000</b></span><span><small>CHAIN</small><b id="chain-two">—</b></span></div>
+            </div>
+            <div class="playfield-row">
+              <div class="next-card"><span>NEXT</span><div class="next-pair" id="next-two"></div><div class="attack-meter"><i id="meter-two"></i></div><small>PRESSURE</small></div>
+              <div class="board-frame"><div class="board" id="board-two" role="grid" aria-label="Player two bean board"></div><div class="board-flash" id="flash-two"></div><div class="overlay-message" id="overlay-two" hidden><span>GET READY</span></div></div>
+              <div class="side-label">THE<br>UPPER<br>HAND <span>✦</span></div>
+            </div>
+            <div class="touch-controls" aria-label="Player two touch controls">
+              <button data-player="two" data-action="left" aria-label="Move left">←</button><button data-player="two" data-action="down" aria-label="Soft drop">↓</button><button data-player="two" data-action="right" aria-label="Move right">→</button><button class="turn-control" data-player="two" data-action="rotate" aria-label="Rotate">↻</button><button class="drop-control" data-player="two" data-action="drop" aria-label="Hard drop">DROP</button>
+            </div>
+          </article>
+
+          <div class="center-mark"><span>VS</span><i></i></div>
+
+          <article class="player-panel player-one" id="panel-one" aria-label="Player one">
+            <div class="player-head">
+              <div class="player-name"><span class="player-index">01</span><span><b>PLAYER ONE</b><small>W A S D · F DROP</small></span></div>
+              <div class="player-stats"><span><small>SCORE</small><b id="score-one">00000</b></span><span><small>CHAIN</small><b id="chain-one">—</b></span></div>
+            </div>
+            <div class="playfield-row">
+              <div class="next-card"><span>NEXT</span><div class="next-pair" id="next-one"></div><div class="attack-meter"><i id="meter-one"></i></div><small>PRESSURE</small></div>
+              <div class="board-frame"><div class="board" id="board-one" role="grid" aria-label="Player one bean board"></div><div class="board-flash" id="flash-one"></div><div class="overlay-message" id="overlay-one" hidden><span>GET READY</span></div></div>
+              <div class="side-label">THE<br>LOWER<br>HAND <span>✦</span></div>
+            </div>
+            <div class="touch-controls" aria-label="Player one touch controls">
+              <button data-player="one" data-action="left" aria-label="Move left">←</button><button data-player="one" data-action="down" aria-label="Soft drop">↓</button><button data-player="one" data-action="right" aria-label="Move right">→</button><button class="turn-control" data-player="one" data-action="rotate" aria-label="Rotate">↻</button><button class="drop-control" data-player="one" data-action="drop" aria-label="Hard drop">DROP</button>
+            </div>
+          </article>
+        </div>
+        <div class="arena-footer"><span><b>TIP</b> Clear connected beans to build chains and send rocks.</span><span class="footer-keys"><kbd>SPACE</kbd> pause <i>·</i> <kbd>R</kbd> restart</span></div>
+      </section>
+
+      <footer class="site-footer"><span>© BEAN BRAWL CLUB</span><span>GOOD SPORTSMANSHIP OPTIONAL <b>✳</b></span></footer>
+      <div class="result-modal" id="result-modal" hidden><div class="result-card"><span class="kicker">The beans have spoken</span><div class="result-beans">● ● ●</div><h2 id="result-title">Player One wins!</h2><p id="result-copy">A beautifully bean-tastic round.</p><button class="start-button" id="play-again" type="button"><span>PLAY AGAIN</span><b>↗</b></button></div></div>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
