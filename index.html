@@ -27,6 +27,16 @@
           <span class="kicker">A friendly little face-off</span>
           <h1>Drop beans.<br><span>Make trouble.</span></h1>
           <p>Match four or more of the same color to clear them. Chain clears to send a rock across the table. Last bean standing wins.</p>
+          <div class="game-mode" aria-label="Game mode">
+            <button class="mode-button active" type="button" data-mode="two"><span>2 PLAYER</span><small>SHARED PHONE</small></button>
+            <button class="mode-button" type="button" data-mode="computer"><span>VS COMPUTER</span><small>SINGLE PLAYER</small></button>
+          </div>
+          <div class="difficulty-picker" id="difficulty-picker" aria-label="Computer difficulty" hidden>
+            <span>DIFFICULTY</span>
+            <button class="difficulty-button" type="button" data-difficulty="easy">EASY</button>
+            <button class="difficulty-button active" type="button" data-difficulty="medium">MEDIUM</button>
+            <button class="difficulty-button" type="button" data-difficulty="hard">HARD</button>
+          </div>
           <button class="start-button" id="start-button" type="button"><span>START THE BRAWL</span><b aria-hidden="true">↗</b></button>
           <div class="control-tip"><span class="keycap">A</span><span class="keycap">D</span> move <span class="keycap">W</span> turn <span class="keycap">S</span> drop <span class="tip-sep">·</span> tap the controls on your side</div>
         </div>

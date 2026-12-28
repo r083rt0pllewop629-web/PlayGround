@@ -11,6 +11,11 @@ let previousFrame = 0;
 let audioContext = null;
 let soundOn = false;
 let round = 1;
+let gameMode = 'two';
+let difficulty = 'medium';
+let computerThinkTimer = 0;
+let computerActionTimer = 0;
+let computerTarget = null;
 
 function randomPair() {
   return [Math.floor(Math.random() * COLORS), Math.floor(Math.random() * COLORS)];
@@ -213,6 +218,87 @@ function settle(player) {
   render(player);
 }
 
+function countConnections(grid) {
+  let score = 0;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const value = grid[y][x];
+    if (value === null || value === 'rock') continue;
+    if (x + 1 < COLS && grid[y][x + 1] === value) score += 2;
+    if (y + 1 < ROWS && grid[y + 1][x] === value) score += 2;
+  }
+  return score;
+}
+
+function chooseComputerMove() {
+  const player = players.two;
+  if (!player.active) return null;
+  const piece = player.active;
+  const choices = [];
+  for (let dir = 0; dir < 4; dir++) {
+    const offsets = [[0, 0], [1, 0], [0, 1], [-1, 0]][dir];
+    for (let x = 0; x < COLS; x++) {
+      let y = 1;
+      while (canPlace(player, x, y + 1, dir)) y++;
+      if (!canPlace(player, x, y, dir)) continue;
+      const grid = player.grid.map(row => row.slice());
+      const cells = [[x, y], [x + offsets[0], y + offsets[1]]];
+      let valid = true;
+      for (let i = 0; i < 2; i++) {
+        const [cx, cy] = cells[i];
+        if (cy < 0 || cy >= ROWS || cx < 0 || cx >= COLS) { valid = false; break; }
+        grid[cy][cx] = piece.colors[i];
+      }
+      if (!valid) continue;
+      let holes = 0;
+      for (let col = 0; col < COLS; col++) {
+        let filled = false;
+        for (let row = 0; row < ROWS; row++) {
+          if (grid[row][col] !== null) filled = true;
+          else if (filled) holes++;
+        }
+      }
+      let highest = 0;
+      for (let col = 0; col < COLS; col++) for (let row = 0; row < ROWS; row++) {
+        if (grid[row][col] !== null) highest = Math.max(highest, ROWS - row);
+      }
+      const score = countConnections(grid) * 12 - holes * 18 - highest * 2 - Math.abs(COLS / 2 - x);
+      choices.push({ dir, x, score });
+    }
+  }
+  if (!choices.length) return null;
+  choices.sort((a, b) => b.score - a.score);
+  const mistakeChance = difficulty === 'easy' ? .55 : difficulty === 'medium' ? .18 : .02;
+  if (Math.random() < mistakeChance) return choices[Math.min(choices.length - 1, Math.floor(Math.random() * Math.min(6, choices.length)))];
+  return choices[0];
+}
+
+function updateComputer(dt) {
+  if (gameMode !== 'computer' || !activeGame || paused) return;
+  const player = players.two;
+  if (!player.active || player.clearTime) return;
+  const settings = {
+    easy: { think: 1000, step: 180 },
+    medium: { think: 650, step: 120 },
+    hard: { think: 320, step: 75 }
+  }[difficulty];
+  computerThinkTimer += dt;
+  if (!computerTarget && computerThinkTimer >= settings.think) {
+    computerTarget = chooseComputerMove();
+    computerThinkTimer = 0;
+  }
+  if (!computerTarget) return;
+  computerActionTimer += dt;
+  if (computerActionTimer < settings.step) return;
+  computerActionTimer = 0;
+  if (player.active.dir !== computerTarget.dir) rotate(player);
+  else if (player.active.x < computerTarget.x) move(player, 1, 0);
+  else if (player.active.x > computerTarget.x) move(player, -1, 0);
+  else {
+    hardDrop(player);
+    computerTarget = null;
+  }
+}
+
 function update(player, dt) {
   if (!player.active || paused || player.clearTime || !activeGame) return;
   player.gravity += dt;
@@ -234,6 +320,7 @@ function frame(timestamp) {
   const dt = Math.min(timestamp - (previousFrame || timestamp), 60);
   previousFrame = timestamp;
   if (activeGame && !paused) {
+    updateComputer(dt);
     for (const player of Object.values(players)) {
       if (player.clearTime) {
         player.clearTime -= dt;
@@ -296,12 +383,20 @@ function resetPlayer(player) {
 function startGame() {
   round += activeGame ? 1 : 0;
   activeGame = true;
+  computerThinkTimer = 0;
+  computerActionTimer = 0;
+  computerTarget = null;
   paused = false;
   document.body.classList.add('game-active');
   $('#intro').hidden = true;
   $('#match').hidden = false;
   $('#result-modal').hidden = true;
   $('#pause-button').innerHTML = 'Ⅱ <span>PAUSE</span>';
+  const playerTwoName = $('#panel-two').querySelector('.player-name b');
+  const playerTwoSmall = $('#panel-two').querySelector('.player-name small');
+  playerTwoName.textContent = gameMode === 'computer' ? 'COMPUTER' : 'PLAYER TWO';
+  playerTwoSmall.textContent = gameMode === 'computer' ? `${difficulty.toUpperCase()} DIFFICULTY` : 'ARROWS · ENTER DROP';
+  $('#panel-two').querySelector('.touch-controls').hidden = gameMode === 'computer';
   for (const player of Object.values(players)) {
     resetPlayer(player);
     spawn(player);
@@ -350,8 +445,12 @@ function keyAction(event) {
   }
   const map = {
     a: ['one', 'left'], d: ['one', 'right'], s: ['one', 'down'], w: ['one', 'rotate'], f: ['one', 'drop'],
-    arrowleft: ['two', 'left'], arrowright: ['two', 'right'], arrowdown: ['two', 'down'], arrowup: ['two', 'rotate'], enter: ['two', 'drop'],
   };
+  if (gameMode === 'two') {
+    Object.assign(map, {
+      arrowleft: ['two', 'left'], arrowright: ['two', 'right'], arrowdown: ['two', 'down'], arrowup: ['two', 'rotate'], enter: ['two', 'drop'],
+    });
+  }
   const binding = map[key];
   if (binding) {
     event.preventDefault();
@@ -372,6 +471,19 @@ function playTone(frequency, duration) {
   oscillator.stop(audioContext.currentTime + duration);
 }
 
+document.querySelectorAll('.mode-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    gameMode = button.dataset.mode;
+    document.querySelectorAll('.mode-button').forEach(item => item.classList.toggle('active', item === button));
+    $('#difficulty-picker').hidden = gameMode !== 'computer';
+  });
+});
+document.querySelectorAll('.difficulty-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    difficulty = button.dataset.difficulty;
+    document.querySelectorAll('.difficulty-button').forEach(item => item.classList.toggle('active', item === button));
+  });
+});
 $('#start-button').addEventListener('click', startGame);
 $('#play-again').addEventListener('click', startGame);
 $('#pause-button').addEventListener('click', togglePause);
